@@ -389,6 +389,14 @@ export type FrontendModuleSettings = {
 		enabled: boolean;
 	};
 
+	/**
+	 * Client settings for the custom properties module.
+	 */
+	'custom-properties'?: {
+		/** Whether `N8N_ENV_FEAT_CUSTOM_PROPERTIES` turns on custom properties on this instance. */
+		enabled: boolean;
+	};
+
 	skills?: {
 		skillSyncEnabled: boolean;
 		skillSyncManagedByEnv: boolean;

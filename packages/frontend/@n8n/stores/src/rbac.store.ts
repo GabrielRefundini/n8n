@@ -23,6 +23,7 @@ export const useRBACStore = defineStore(STORES.RBAC, () => {
 		projectSkill: {},
 		workflow: {},
 		tag: {},
+		property: {},
 		annotationTag: {},
 		user: {},
 		credential: {},
