@@ -215,6 +215,13 @@ export const GLOBAL_CUSTOM_ROLE_SCOPE_GROUPS = {
 		View: ['tag:read', 'tag:list'],
 		Manage: ['tag:read', 'tag:list', 'tag:create', 'tag:update', 'tag:delete'],
 	},
+	property: {
+		// Values on a workflow or agent ride on the resource scopes, not on a property scope.
+		// These scopes gate the property definitions only. Manage keeps read, so it stays a
+		// strict superset of View.
+		View: ['property:read'],
+		Manage: ['property:read', 'property:create', 'property:update', 'property:delete'],
+	},
 	variable: {
 		// Global (instance-level) variables only; project variables are granted per
 		// project via `projectVariable:*` on a project role. View mirrors

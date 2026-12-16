@@ -10,6 +10,7 @@ import { AgentExecutionStatistics } from './agent-execution-statistics';
 import { AgentEvalRating, type AgentEvalVote } from './agent-eval-rating.ee';
 import { AgentEvalResult, type AgentEvalResultStatus } from './agent-eval-result.ee';
 import { AgentEvalRun, type AgentEvalRunStatus } from './agent-eval-run.ee';
+import { AgentCustomPropertyValue } from './agent-custom-property-value';
 import { AgentTagMapping } from './agent-tag-mapping';
 import { AiBuilderTemporaryWorkflow } from './ai-builder-temporary-workflow';
 import { AiPreference } from './ai-preference';
@@ -25,6 +26,14 @@ import {
 	type CredentialDependencyType,
 } from './credential-dependency-entity';
 import { CredentialsEntity, type CredentialUsageScope } from './credentials-entity';
+import {
+	CustomPropertyDefinition,
+	customPropertyResourceTypes,
+	customPropertyTypes,
+	type CustomPropertyResourceType,
+	type CustomPropertyType,
+} from './custom-property-definition';
+import { CustomPropertyOption } from './custom-property-option';
 import {
 	DeploymentKey,
 	OAUTH_JWE_PRIVATE_KEY_TYPE,
@@ -124,6 +133,7 @@ import {
 	WorkflowReviewRequestState,
 	WorkflowReviewRequestStateList,
 } from './workflow-review-request.ee';
+import { WorkflowCustomPropertyValue } from './workflow-custom-property-value';
 import { WorkflowStatistics } from './workflow-statistics';
 import { WorkflowTagMapping } from './workflow-tag-mapping';
 
@@ -148,6 +158,14 @@ export {
 	AgentEvalRating,
 	type AgentEvalVote,
 	AgentTagMapping,
+	AgentCustomPropertyValue,
+	CustomPropertyDefinition,
+	customPropertyResourceTypes,
+	customPropertyTypes,
+	type CustomPropertyResourceType,
+	type CustomPropertyType,
+	CustomPropertyOption,
+	WorkflowCustomPropertyValue,
 	IdempotencyKey,
 	idempotencyKeyStatuses,
 	IDEMPOTENCY_KEY_TTL_MS,
@@ -254,6 +272,10 @@ export const entities = {
 	AgentEvalResult,
 	AgentEvalRating,
 	AgentTagMapping,
+	AgentCustomPropertyValue,
+	CustomPropertyDefinition,
+	CustomPropertyOption,
+	WorkflowCustomPropertyValue,
 	IdempotencyKey,
 	InvalidAuthToken,
 	InstanceCredentialAssignment,

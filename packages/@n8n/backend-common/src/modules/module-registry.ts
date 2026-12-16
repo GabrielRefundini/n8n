@@ -105,6 +105,8 @@ export class ModuleRegistry {
 		'type-availability-policies',
 		'execution-ledger',
 		'execution-limits',
+		// custom-properties stays inert until `N8N_ENV_FEAT_CUSTOM_PROPERTIES=true`.
+		'custom-properties',
 	];
 
 	private readonly activeModules: string[] = [];

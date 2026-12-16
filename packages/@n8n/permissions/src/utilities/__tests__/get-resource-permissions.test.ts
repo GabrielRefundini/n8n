@@ -40,6 +40,7 @@ describe('permissions', () => {
 			securitySettings: {},
 			sourceControl: {},
 			promotions: {},
+			property: {},
 			tag: {},
 			user: {},
 			variable: {},
@@ -155,6 +156,7 @@ describe('permissions', () => {
 			securitySettings: {},
 			sourceControl: {},
 			promotions: {},
+			property: {},
 			tag: {
 				create: true,
 				list: true,
