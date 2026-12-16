@@ -74,6 +74,7 @@ export type {
 	SpawnedStepOutcome,
 	StaleQueuedStep,
 	StaleRunningStep,
+	StaleRoundStep,
 	StaleSettledStep,
 	GraphStepRecord,
 	SpawnedStepRecord,
