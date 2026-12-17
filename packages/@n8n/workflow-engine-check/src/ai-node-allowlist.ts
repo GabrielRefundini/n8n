@@ -7,6 +7,26 @@ export const MIN_AI_AGENT_VERSION = 3;
 
 export const TOOL_WORKFLOW_NODE_TYPE = '@n8n/n8n-nodes-langchain.toolWorkflow';
 
+/** An AI Agent as a tool. It declares its own tool calls like the AI Agent, from the same version. */
+export const AGENT_TOOL_NODE_TYPE = '@n8n/n8n-nodes-langchain.agentTool';
+
+/**
+ * The approval tools: the send-and-wait nodes as tools that gate the tools behind them.
+ * They all wait through the same send-and-wait code. The Chat approval tool is not here,
+ * because engine v2 cannot send a chat reply to a step yet (CET-1187).
+ */
+const APPROVAL_TOOL_NODE_TYPES = [
+	'n8n-nodes-base.discordHitlTool',
+	'n8n-nodes-base.emailSendHitlTool',
+	'n8n-nodes-base.gmailHitlTool',
+	'n8n-nodes-base.googleChatHitlTool',
+	'n8n-nodes-base.microsoftOutlookHitlTool',
+	'n8n-nodes-base.microsoftTeamsHitlTool',
+	'n8n-nodes-base.slackHitlTool',
+	'n8n-nodes-base.telegramHitlTool',
+	'n8n-nodes-base.whatsAppHitlTool',
+];
+
 /**
  * The sub-node types that engine v2 runs, for each connection type. An entry that ends
  * in `*` is a prefix. Every other sub-node is refused, whatever its package. Add a type
@@ -17,6 +37,8 @@ export const SUPPORTED_SUB_NODE_TYPES: Readonly<Record<string, readonly string[]
 	[NodeConnectionTypes.AiTool]: [
 		'@n8n/n8n-nodes-langchain.toolCalculator',
 		'n8n-nodes-base.httpRequestTool',
+		AGENT_TOOL_NODE_TYPE,
+		...APPROVAL_TOOL_NODE_TYPES,
 	],
 };
 

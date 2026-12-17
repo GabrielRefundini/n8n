@@ -24,7 +24,7 @@ describe('getEngineV2BuildRules', () => {
 
 	it('names the AI nodes that engine v2 runs, as exceptions to the package prefix', () => {
 		expect(rules).toContain(
-			'- Engine v2 runs the AI Agent (`@n8n/n8n-nodes-langchain.agent`) of version 3 or later. Its sub-nodes can only be these, by SDK helper: `languageModel()`: every node whose type starts with `@n8n/n8n-nodes-langchain.lmChat`; `tool()`: `@n8n/n8n-nodes-langchain.toolCalculator`, `n8n-nodes-base.httpRequestTool`.',
+			'- Engine v2 runs the AI Agent (`@n8n/n8n-nodes-langchain.agent`) of version 3 or later. Its sub-nodes can only be these, by SDK helper: `languageModel()`: every node whose type starts with `@n8n/n8n-nodes-langchain.lmChat`; `tool()`: `@n8n/n8n-nodes-langchain.toolCalculator`, `n8n-nodes-base.httpRequestTool`, `@n8n/n8n-nodes-langchain.agentTool`, `n8n-nodes-base.discordHitlTool`, `n8n-nodes-base.emailSendHitlTool`, `n8n-nodes-base.gmailHitlTool`, `n8n-nodes-base.googleChatHitlTool`, `n8n-nodes-base.microsoftOutlookHitlTool`, `n8n-nodes-base.microsoftTeamsHitlTool`, `n8n-nodes-base.slackHitlTool`, `n8n-nodes-base.telegramHitlTool`, `n8n-nodes-base.whatsAppHitlTool`.',
 		);
 	});
 
