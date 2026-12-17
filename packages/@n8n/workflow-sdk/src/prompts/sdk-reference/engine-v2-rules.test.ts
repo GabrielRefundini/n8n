@@ -24,7 +24,7 @@ describe('getEngineV2BuildRules', () => {
 
 	it('names the AI nodes that engine v2 runs, as exceptions to the package prefix', () => {
 		expect(rules).toContain(
-			'- Engine v2 runs the AI Agent (`@n8n/n8n-nodes-langchain.agent`) of version 3 or later. Its sub-nodes can only be these, by SDK helper: `languageModel()`: every node whose type starts with `@n8n/n8n-nodes-langchain.lmChat`; `tool()`: `@n8n/n8n-nodes-langchain.toolCalculator`, `n8n-nodes-base.httpRequestTool`.',
+			'- Engine v2 runs the AI Agent (`@n8n/n8n-nodes-langchain.agent`) of version 3 or later. Its sub-nodes can only be these, by SDK helper: `languageModel()`: every node whose type starts with `@n8n/n8n-nodes-langchain.lmChat`; `memory()`: `@n8n/n8n-nodes-langchain.memoryMongoDbChat`, `@n8n/n8n-nodes-langchain.memoryPostgresChat`, `@n8n/n8n-nodes-langchain.memoryRedisChat`; `outputParser()`: `@n8n/n8n-nodes-langchain.outputParserStructured`; `tool()`: `@n8n/n8n-nodes-langchain.mcpClientTool`, `@n8n/n8n-nodes-langchain.mcpRegistryClientTool`, `@n8n/n8n-nodes-langchain.toolCalculator`, `@n8n/n8n-nodes-langchain.toolCode`, `@n8n/n8n-nodes-langchain.toolSearXng`, `@n8n/n8n-nodes-langchain.toolThink`, `@n8n/n8n-nodes-langchain.toolWikipedia`, `@n8n/n8n-nodes-langchain.toolWolframAlpha`, every node whose type matches `n8n-nodes-base.*Tool` (`*` is any text).',
 		);
 	});
 

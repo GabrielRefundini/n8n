@@ -161,6 +161,8 @@ function unsupportedNodeTypes(): string[] {
  */
 const SUB_NODE_HELPERS: Readonly<Record<string, string>> = {
 	[NodeConnectionTypes.AiLanguageModel]: 'languageModel()',
+	[NodeConnectionTypes.AiMemory]: 'memory()',
+	[NodeConnectionTypes.AiOutputParser]: 'outputParser()',
 	[NodeConnectionTypes.AiTool]: 'tool()',
 };
 
@@ -171,11 +173,14 @@ const SUB_NODE_HELPERS: Readonly<Record<string, string>> = {
 function supportedAiNodesLine(): string {
 	const subNodes = Object.entries(SUPPORTED_SUB_NODE_TYPES).map(([connectionType, types]) => {
 		const list = types
-			.map((type) =>
-				type.endsWith('*')
-					? `every node whose type starts with \`${type.slice(0, -1)}\``
-					: `\`${type}\``,
-			)
+			.map((type) => {
+				const wildcards = type.split('*').length - 1;
+				if (wildcards === 0) return `\`${type}\``;
+				if (wildcards === 1 && type.endsWith('*')) {
+					return `every node whose type starts with \`${type.slice(0, -1)}\``;
+				}
+				return `every node whose type matches \`${type}\` (\`*\` is any text)`;
+			})
 			.join(', ');
 		const helper = SUB_NODE_HELPERS[connectionType];
 		if (helper === undefined) {
@@ -183,7 +188,7 @@ function supportedAiNodesLine(): string {
 		}
 		return `\`${helper}\`: ${list}`;
 	});
-	return `- Engine v2 runs the AI Agent (\`${AI_AGENT_NODE_TYPE}\`) of version ${MIN_AI_AGENT_VERSION} or later. Its sub-nodes can only be these, by SDK helper: ${subNodes.join('; ')}. Engine v2 does not run other sub-nodes yet, such as memory, output parsers and other tools. Do not set \`retryOnFail\` or \`executeOnce\` on a sub-node, or \`onError\` on a tool: engine v2 does not support these settings on sub-nodes yet.`;
+	return `- Engine v2 runs the AI Agent (\`${AI_AGENT_NODE_TYPE}\`) of version ${MIN_AI_AGENT_VERSION} or later. Its sub-nodes can only be these, by SDK helper: ${subNodes.join('; ')}. Engine v2 does not run other sub-nodes yet, such as Simple Memory, other output parsers, the Call n8n Workflow tool, the AI Agent tool, the Vector Store tool and the human review tools (\`n8n-nodes-base.*HitlTool\`). Do not set \`retryOnFail\` or \`executeOnce\` on a sub-node, or \`onError\` on a tool: engine v2 does not support these settings on sub-nodes yet.`;
 }
 
 let cachedSettingRules:

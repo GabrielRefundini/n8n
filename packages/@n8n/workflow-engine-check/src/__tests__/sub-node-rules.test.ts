@@ -73,6 +73,52 @@ describe('sub-node rules', () => {
 			],
 		],
 		[
+			'a memory sub-node that keeps its state in Postgres, Redis or MongoDB',
+			[
+				[chatModel(), 'ai_languageModel'],
+				[node('Postgres Memory', '@n8n/n8n-nodes-langchain.memoryPostgresChat'), 'ai_memory'],
+				[node('Redis Memory', '@n8n/n8n-nodes-langchain.memoryRedisChat'), 'ai_memory'],
+				[node('MongoDB Memory', '@n8n/n8n-nodes-langchain.memoryMongoDbChat'), 'ai_memory'],
+			],
+		],
+		[
+			'the Structured Output Parser',
+			[
+				[chatModel(), 'ai_languageModel'],
+				[node('Parser', '@n8n/n8n-nodes-langchain.outputParserStructured'), 'ai_outputParser'],
+			],
+		],
+		[
+			'the Code Tool and the Date & Time node as a tool',
+			[
+				[chatModel(), 'ai_languageModel'],
+				[node('Code Tool', '@n8n/n8n-nodes-langchain.toolCode'), 'ai_tool'],
+				[node('Date & Time', 'n8n-nodes-base.dateTimeTool', { typeVersion: 2 }), 'ai_tool'],
+			],
+		],
+		[
+			'the Think, Wikipedia, SearXNG, Wolfram|Alpha and MCP Client tools',
+			[
+				[chatModel(), 'ai_languageModel'],
+				[node('Think', '@n8n/n8n-nodes-langchain.toolThink'), 'ai_tool'],
+				[node('Wikipedia', '@n8n/n8n-nodes-langchain.toolWikipedia'), 'ai_tool'],
+				[node('SearXNG', '@n8n/n8n-nodes-langchain.toolSearXng'), 'ai_tool'],
+				[node('Wolfram', '@n8n/n8n-nodes-langchain.toolWolframAlpha'), 'ai_tool'],
+				[
+					node('MCP Client', '@n8n/n8n-nodes-langchain.mcpClientTool', { typeVersion: 1.4 }),
+					'ai_tool',
+				],
+			],
+		],
+		[
+			'app nodes as tools',
+			[
+				[chatModel(), 'ai_languageModel'],
+				[node('Slack', 'n8n-nodes-base.slackTool', { typeVersion: 2.3 }), 'ai_tool'],
+				[node('Gmail', 'n8n-nodes-base.gmailTool', { typeVersion: 2.1 }), 'ai_tool'],
+			],
+		],
+		[
 			'a disabled memory sub-node, which engine v2 skips',
 			[
 				[chatModel(), 'ai_languageModel'],
@@ -105,14 +151,32 @@ describe('sub-node rules', () => {
 			'AI_MEMORY_NODE',
 		],
 		[
-			'an output parser',
-			node('Parser', '@n8n/n8n-nodes-langchain.outputParserStructured'),
+			'an output parser other than the Structured Output Parser',
+			node('Parser', '@n8n/n8n-nodes-langchain.outputParserItemList'),
 			'ai_outputParser',
 			'AI_OUTPUT_PARSER',
 		],
 		[
-			'a tool from n8n-nodes-base',
-			node('Slack', 'n8n-nodes-base.slackTool'),
+			'a human review tool',
+			node('Slack Approval', 'n8n-nodes-base.slackHitlTool'),
+			'ai_tool',
+			'AI_TOOL_NOT_SUPPORTED',
+		],
+		[
+			'a node as a tool when engine v2 does not run the node',
+			node('Message an Agent', 'n8n-nodes-base.messageAnAgentTool'),
+			'ai_tool',
+			'AI_TOOL_NOT_SUPPORTED',
+		],
+		[
+			'an AI Agent tool',
+			node('Research Agent', '@n8n/n8n-nodes-langchain.agentTool', { typeVersion: 3 }),
+			'ai_tool',
+			'AI_TOOL_NOT_SUPPORTED',
+		],
+		[
+			'a vector store as a tool',
+			node('Pinecone', '@n8n/n8n-nodes-langchain.vectorStorePinecone'),
 			'ai_tool',
 			'AI_TOOL_NOT_SUPPORTED',
 		],

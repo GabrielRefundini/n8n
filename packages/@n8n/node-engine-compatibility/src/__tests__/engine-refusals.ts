@@ -389,7 +389,11 @@ export const engineRefusals: EngineRefusal[] = [
  * The rules stay until a test covers the node.
  *
  * - AI_AGENT_VERSION: an AI Agent before version 3.
- * - AI_MEMORY_NODE, AI_OUTPUT_PARSER: a memory or output parser sub-node.
- * - AI_TOOL_NOT_SUPPORTED: a tool other than the Calculator and the HTTP Request tool.
+ * - AI_MEMORY_NODE: a memory sub-node other than the Postgres, Redis and MongoDB Chat Memory.
+ *   Simple Memory stays refused: it keeps its state in the process.
+ * - AI_OUTPUT_PARSER: an output parser other than the Structured Output Parser.
+ * - AI_TOOL_NOT_SUPPORTED: the AI Agent tool, the Vector Store tool, a vector store as
+ *   a tool, a human review tool (CET-1304), and a node as a tool when engine v2 does not
+ *   run the node. The Call n8n Workflow tool has its own rule, AI_WORKFLOW_TOOL.
  * - AI_NODE: every other AI node, as a root or as a sub-node.
  */

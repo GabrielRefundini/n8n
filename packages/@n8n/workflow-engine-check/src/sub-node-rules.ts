@@ -126,9 +126,17 @@ function notASubNodeReason(subNode: INode, parent: INode, what: string): EngineV
 function unsupportedSubNodeReason(subNode: INode, connectionType: string): EngineV2Reason {
 	switch (connectionType) {
 		case NodeConnectionTypes.AiMemory:
-			return temporaryReason(subNode, 'AI_MEMORY_NODE', 'it is a memory sub-node');
+			return temporaryReason(
+				subNode,
+				'AI_MEMORY_NODE',
+				'engine v2 runs only some memory sub-nodes, and this memory sub-node is not one of them',
+			);
 		case NodeConnectionTypes.AiOutputParser:
-			return temporaryReason(subNode, 'AI_OUTPUT_PARSER', 'it is an output parser sub-node');
+			return temporaryReason(
+				subNode,
+				'AI_OUTPUT_PARSER',
+				'engine v2 runs only some output parsers, and this output parser is not one of them',
+			);
 		case NodeConnectionTypes.AiTool:
 			return temporaryReason(
 				subNode,
