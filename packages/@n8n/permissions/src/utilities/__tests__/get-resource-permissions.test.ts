@@ -40,7 +40,7 @@ describe('permissions', () => {
 			securitySettings: {},
 			sourceControl: {},
 			promotions: {},
-			property: {},
+			customField: {},
 			tag: {},
 			user: {},
 			variable: {},
@@ -156,7 +156,7 @@ describe('permissions', () => {
 			securitySettings: {},
 			sourceControl: {},
 			promotions: {},
-			property: {},
+			customField: {},
 			tag: {
 				create: true,
 				list: true,

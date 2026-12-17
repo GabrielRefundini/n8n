@@ -57,6 +57,6 @@
 		{ "path": "../@n8n/scheduler/tsconfig.build.json" },
 		{ "path": "../modules/durable-leases/backend/tsconfig.build.json" },
 		{ "path": "../modules/model-usage/backend/tsconfig.build.json" },
-		{ "path": "../modules/custom-properties/backend/tsconfig.build.json" }
+		{ "path": "../modules/custom-fields/backend/tsconfig.build.json" }
 	]
 }

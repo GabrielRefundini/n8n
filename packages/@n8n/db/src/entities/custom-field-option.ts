@@ -1,19 +1,19 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from '@n8n/typeorm';
 
 import { WithStringId } from './abstract-entity';
-import type { CustomPropertyDefinition } from './custom-property-definition';
+import type { CustomFieldDefinition } from './custom-field-definition';
 
-@Entity({ name: 'property_option' })
-@Index('IDX_property_option_definitionId_labelKey', ['definitionId', 'labelKey'], {
+@Entity({ name: 'custom_field_option' })
+@Index('IDX_custom_field_option_definitionId_labelKey', ['definitionId', 'labelKey'], {
 	unique: true,
 })
-export class CustomPropertyOption extends WithStringId {
+export class CustomFieldOption extends WithStringId {
 	@Column({ type: 'varchar', length: 36 })
 	definitionId: string;
 
-	@ManyToOne('CustomPropertyDefinition', 'options', { onDelete: 'CASCADE' })
+	@ManyToOne('CustomFieldDefinition', 'options', { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'definitionId' })
-	definition: CustomPropertyDefinition;
+	definition: CustomFieldDefinition;
 
 	@Column({ type: 'varchar', length: 128 })
 	label: string;

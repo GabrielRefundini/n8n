@@ -1,12 +1,12 @@
-# @n8n/backend-module-custom-properties
+# @n8n/backend-module-custom-fields
 
 Backend feature module. The n8n runtime loads the module through the lazy import in
 `packages/cli/src/modules/modules.manifest.ts`.
 
 ```bash
-pnpm turbo typecheck --filter=@n8n/backend-module-custom-properties
-pnpm turbo lint --filter=@n8n/backend-module-custom-properties
-pnpm turbo test --filter=@n8n/backend-module-custom-properties
+pnpm turbo typecheck --filter=@n8n/backend-module-custom-fields
+pnpm turbo lint --filter=@n8n/backend-module-custom-fields
+pnpm turbo test --filter=@n8n/backend-module-custom-fields
 ```
 
 Go through Turbo. It builds this package's workspace dependencies first.

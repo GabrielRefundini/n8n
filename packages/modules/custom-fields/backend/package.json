@@ -1,5 +1,5 @@
 {
-  "name": "@n8n/backend-module-custom-properties",
+  "name": "@n8n/backend-module-custom-fields",
   "version": "0.1.0",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -11,9 +11,9 @@
       "require": "./dist/index.js"
     },
     "./module": {
-      "types": "./dist/custom-properties.module.d.ts",
-      "import": "./dist/custom-properties.module.js",
-      "require": "./dist/custom-properties.module.js"
+      "types": "./dist/custom-fields.module.d.ts",
+      "import": "./dist/custom-fields.module.js",
+      "require": "./dist/custom-fields.module.js"
     }
   },
   "files": [

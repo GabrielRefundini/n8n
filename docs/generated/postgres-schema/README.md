@@ -18,6 +18,7 @@ Auto-generated from the PostgreSQL migrations in @n8n/db. Do not edit by hand.
 | [public.agent_chat_subscriptions](public.agent_chat_subscriptions.md) | 6 |  | BASE TABLE |
 | [public.agent_checkpoints](public.agent_checkpoints.md) | 7 |  | BASE TABLE |
 | [public.agent_credential_dependency](public.agent_credential_dependency.md) | 3 |  | BASE TABLE |
+| [public.agent_custom_field_value](public.agent_custom_field_value.md) | 6 |  | BASE TABLE |
 | [public.agent_eval_dataset](public.agent_eval_dataset.md) | 10 |  | BASE TABLE |
 | [public.agent_eval_rating](public.agent_eval_rating.md) | 8 |  | BASE TABLE |
 | [public.agent_eval_result](public.agent_eval_result.md) | 16 |  | BASE TABLE |
@@ -38,7 +39,6 @@ Auto-generated from the PostgreSQL migrations in @n8n/db. Do not edit by hand.
 | [public.agent_model_comparison_run](public.agent_model_comparison_run.md) | 29 |  | BASE TABLE |
 | [public.agent_plan](public.agent_plan.md) | 8 |  | BASE TABLE |
 | [public.agent_plan_history](public.agent_plan_history.md) | 6 |  | BASE TABLE |
-| [public.agent_property_value](public.agent_property_value.md) | 6 |  | BASE TABLE |
 | [public.agent_publish_history](public.agent_publish_history.md) | 8 |  | BASE TABLE |
 | [public.agent_skill_dependency](public.agent_skill_dependency.md) | 4 |  | BASE TABLE |
 | [public.agent_task_definition](public.agent_task_definition.md) | 8 |  | BASE TABLE |
@@ -77,6 +77,8 @@ Auto-generated from the PostgreSQL migrations in @n8n/db. Do not edit by hand.
 | [public.chat_hub_tools](public.chat_hub_tools.md) | 9 |  | BASE TABLE |
 | [public.credential_dependency](public.credential_dependency.md) | 5 |  | BASE TABLE |
 | [public.credentials_entity](public.credentials_entity.md) | 14 |  | BASE TABLE |
+| [public.custom_field_definition](public.custom_field_definition.md) | 8 |  | BASE TABLE |
+| [public.custom_field_option](public.custom_field_option.md) | 5 |  | BASE TABLE |
 | [public.data_table](public.data_table.md) | 5 |  | BASE TABLE |
 | [public.data_table_column](public.data_table_column.md) | 7 |  | BASE TABLE |
 | [public.deployment_key](public.deployment_key.md) | 7 |  | BASE TABLE |
@@ -160,8 +162,6 @@ Auto-generated from the PostgreSQL migrations in @n8n/db. Do not edit by hand.
 | [public.promotion_provider](public.promotion_provider.md) | 8 |  | BASE TABLE |
 | [public.promotion_review](public.promotion_review.md) | 11 |  | BASE TABLE |
 | [public.promotion_run](public.promotion_run.md) | 8 |  | BASE TABLE |
-| [public.property_definition](public.property_definition.md) | 8 |  | BASE TABLE |
-| [public.property_option](public.property_option.md) | 5 |  | BASE TABLE |
 | [public.role](public.role.md) | 7 |  | BASE TABLE |
 | [public.role_mapping_rule](public.role_mapping_rule.md) | 7 |  | BASE TABLE |
 | [public.role_mapping_rule_project](public.role_mapping_rule_project.md) | 2 |  | BASE TABLE |
@@ -203,10 +203,10 @@ Auto-generated from the PostgreSQL migrations in @n8n/db. Do not edit by hand.
 | [public.variables](public.variables.md) | 5 |  | BASE TABLE |
 | [public.webhook_entity](public.webhook_entity.md) | 6 |  | BASE TABLE |
 | [public.workflow_builder_session](public.workflow_builder_session.md) | 9 |  | BASE TABLE |
+| [public.workflow_custom_field_value](public.workflow_custom_field_value.md) | 6 |  | BASE TABLE |
 | [public.workflow_dependency](public.workflow_dependency.md) | 9 |  | BASE TABLE |
 | [public.workflow_entity](public.workflow_entity.md) | 20 |  | BASE TABLE |
 | [public.workflow_history](public.workflow_history.md) | 12 |  | BASE TABLE |
-| [public.workflow_property_value](public.workflow_property_value.md) | 6 |  | BASE TABLE |
 | [public.workflow_publication_outbox](public.workflow_publication_outbox.md) | 8 |  | BASE TABLE |
 | [public.workflow_publication_retry_state](public.workflow_publication_retry_state.md) | 6 |  | BASE TABLE |
 | [public.workflow_publication_trigger_status](public.workflow_publication_trigger_status.md) | 8 |  | BASE TABLE |
@@ -261,6 +261,10 @@ erDiagram
 "public.agent_checkpoints" }o--o| "public.agents" : "FOREIGN KEY (#quot;agentId#quot;) REFERENCES agents(id) ON DELETE CASCADE"
 "public.agent_credential_dependency" }o--|| "public.credentials_entity" : "FOREIGN KEY (#quot;credentialId#quot;) REFERENCES credentials_entity(id) ON DELETE CASCADE"
 "public.agent_credential_dependency" }o--|| "public.agents" : "FOREIGN KEY (#quot;agentId#quot;) REFERENCES agents(id) ON DELETE CASCADE"
+"public.agent_custom_field_value" }o--o| "public.user" : "FOREIGN KEY (#quot;userId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE CASCADE"
+"public.agent_custom_field_value" }o--|| "public.agents" : "FOREIGN KEY (#quot;agentId#quot;) REFERENCES agents(id) ON DELETE CASCADE"
+"public.agent_custom_field_value" }o--|| "public.custom_field_definition" : "FOREIGN KEY (#quot;definitionId#quot;) REFERENCES custom_field_definition(id) ON DELETE CASCADE"
+"public.agent_custom_field_value" }o--o| "public.custom_field_option" : "FOREIGN KEY (#quot;optionId#quot;) REFERENCES custom_field_option(id) ON DELETE CASCADE"
 "public.agent_eval_dataset" }o--o| "public.user" : "FOREIGN KEY (#quot;createdById#quot;) REFERENCES #quot;user#quot;(id) ON DELETE SET NULL"
 "public.agent_eval_dataset" }o--|| "public.agents" : "FOREIGN KEY (#quot;agentId#quot;) REFERENCES agents(id) ON DELETE CASCADE"
 "public.agent_eval_rating" }o--o| "public.user" : "FOREIGN KEY (#quot;ratedById#quot;) REFERENCES #quot;user#quot;(id) ON DELETE SET NULL"
@@ -296,10 +300,6 @@ erDiagram
 "public.agent_model_comparison_run" }o--|| "public.agent_model_comparison" : "FOREIGN KEY (#quot;comparisonId#quot;) REFERENCES agent_model_comparison(id) ON DELETE CASCADE"
 "public.agent_plan" }o--|| "public.agent_execution_threads" : "FOREIGN KEY (#quot;threadId#quot;) REFERENCES agent_execution_threads(id) ON DELETE CASCADE"
 "public.agent_plan_history" }o--|| "public.agent_plan" : "FOREIGN KEY (#quot;planId#quot;) REFERENCES agent_plan(id) ON DELETE CASCADE"
-"public.agent_property_value" }o--o| "public.user" : "FOREIGN KEY (#quot;userId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE CASCADE"
-"public.agent_property_value" }o--|| "public.agents" : "FOREIGN KEY (#quot;agentId#quot;) REFERENCES agents(id) ON DELETE CASCADE"
-"public.agent_property_value" }o--|| "public.property_definition" : "FOREIGN KEY (#quot;definitionId#quot;) REFERENCES property_definition(id) ON DELETE CASCADE"
-"public.agent_property_value" }o--o| "public.property_option" : "FOREIGN KEY (#quot;optionId#quot;) REFERENCES property_option(id) ON DELETE CASCADE"
 "public.agent_publish_history" }o--o| "public.user" : "FOREIGN KEY (#quot;userId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE SET NULL"
 "public.agent_publish_history" }o--|| "public.agents" : "FOREIGN KEY (#quot;agentId#quot;) REFERENCES agents(id) ON DELETE CASCADE"
 "public.agent_publish_history" }o--o| "public.agent_history" : "FOREIGN KEY (#quot;versionId#quot;) REFERENCES agent_history(#quot;versionId#quot;) ON DELETE SET NULL"
@@ -379,6 +379,7 @@ erDiagram
 "public.chat_hub_tools" }o--|| "public.user" : "FOREIGN KEY (#quot;ownerId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE CASCADE"
 "public.credential_dependency" }o--|| "public.credentials_entity" : "FOREIGN KEY (#quot;credentialId#quot;) REFERENCES credentials_entity(id) ON DELETE CASCADE"
 "public.credentials_entity" }o--o| "public.dynamic_credential_resolver" : "FOREIGN KEY (#quot;resolverId#quot;) REFERENCES dynamic_credential_resolver(id) ON DELETE SET NULL"
+"public.custom_field_option" }o--|| "public.custom_field_definition" : "FOREIGN KEY (#quot;definitionId#quot;) REFERENCES custom_field_definition(id) ON DELETE CASCADE"
 "public.data_table" }o--|| "public.project" : "FOREIGN KEY (#quot;projectId#quot;) REFERENCES project(id) ON DELETE CASCADE"
 "public.data_table_column" }o--|| "public.data_table" : "FOREIGN KEY (#quot;dataTableId#quot;) REFERENCES data_table(id) ON DELETE CASCADE"
 "public.dynamic_credential_entry" }o--|| "public.credentials_entity" : "FOREIGN KEY (credential_id) REFERENCES credentials_entity(id) ON DELETE CASCADE"
@@ -492,7 +493,6 @@ erDiagram
 "public.promotion_run" }o--o| "public.user" : "FOREIGN KEY (#quot;createdById#quot;) REFERENCES #quot;user#quot;(id) ON DELETE SET NULL"
 "public.promotion_run" }o--o| "public.promotion_environment" : "FOREIGN KEY (#quot;environmentId#quot;) REFERENCES promotion_environment(id) ON DELETE SET NULL"
 "public.promotion_run" }o--o| "public.promotion_review" : "FOREIGN KEY (#quot;reviewId#quot;) REFERENCES promotion_review(id) ON DELETE SET NULL"
-"public.property_option" }o--|| "public.property_definition" : "FOREIGN KEY (#quot;definitionId#quot;) REFERENCES property_definition(id) ON DELETE CASCADE"
 "public.role_mapping_rule" }o--|| "public.role" : "FOREIGN KEY (role) REFERENCES role(slug) ON UPDATE CASCADE ON DELETE CASCADE"
 "public.role_mapping_rule_project" }o--|| "public.project" : "FOREIGN KEY (#quot;projectId#quot;) REFERENCES project(id) ON DELETE CASCADE"
 "public.role_mapping_rule_project" }o--|| "public.role_mapping_rule" : "FOREIGN KEY (#quot;roleMappingRuleId#quot;) REFERENCES role_mapping_rule(id) ON DELETE CASCADE"
@@ -553,14 +553,14 @@ erDiagram
 "public.webhook_entity" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
 "public.workflow_builder_session" }o--|| "public.user" : "FOREIGN KEY (#quot;userId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE CASCADE"
 "public.workflow_builder_session" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
+"public.workflow_custom_field_value" }o--o| "public.user" : "FOREIGN KEY (#quot;userId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE CASCADE"
+"public.workflow_custom_field_value" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
+"public.workflow_custom_field_value" }o--|| "public.custom_field_definition" : "FOREIGN KEY (#quot;definitionId#quot;) REFERENCES custom_field_definition(id) ON DELETE CASCADE"
+"public.workflow_custom_field_value" }o--o| "public.custom_field_option" : "FOREIGN KEY (#quot;optionId#quot;) REFERENCES custom_field_option(id) ON DELETE CASCADE"
 "public.workflow_dependency" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
 "public.workflow_entity" }o--o| "public.workflow_history" : "FOREIGN KEY (#quot;activeVersionId#quot;) REFERENCES workflow_history(#quot;versionId#quot;) ON DELETE RESTRICT"
 "public.workflow_entity" }o--o| "public.folder" : "FOREIGN KEY (#quot;parentFolderId#quot;) REFERENCES folder(id) ON DELETE CASCADE"
 "public.workflow_history" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
-"public.workflow_property_value" }o--o| "public.user" : "FOREIGN KEY (#quot;userId#quot;) REFERENCES #quot;user#quot;(id) ON DELETE CASCADE"
-"public.workflow_property_value" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
-"public.workflow_property_value" }o--|| "public.property_definition" : "FOREIGN KEY (#quot;definitionId#quot;) REFERENCES property_definition(id) ON DELETE CASCADE"
-"public.workflow_property_value" }o--o| "public.property_option" : "FOREIGN KEY (#quot;optionId#quot;) REFERENCES property_option(id) ON DELETE CASCADE"
 "public.workflow_publication_retry_state" |o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
 "public.workflow_publication_trigger_status" }o--|| "public.workflow_entity" : "FOREIGN KEY (#quot;workflowId#quot;) REFERENCES workflow_entity(id) ON DELETE CASCADE"
 "public.workflow_publication_trigger_status" }o--|| "public.workflow_history" : "FOREIGN KEY (#quot;versionId#quot;) REFERENCES workflow_history(#quot;versionId#quot;) ON DELETE CASCADE"
@@ -705,6 +705,14 @@ erDiagram
   varchar_36_ agentId FK
   timestamp_3__with_time_zone createdAt
   varchar_36_ credentialId FK
+}
+"public.agent_custom_field_value" {
+  varchar_36_ agentId FK
+  varchar_36_ definitionId FK
+  varchar_36_ id
+  varchar_36_ optionId FK
+  varchar_36_ singleValueKey
+  uuid userId FK
 }
 "public.agent_eval_dataset" {
   varchar_36_ agentId FK
@@ -960,14 +968,6 @@ erDiagram
   integer formatVersion
   uuid planId FK
   integer revision
-}
-"public.agent_property_value" {
-  varchar_36_ agentId FK
-  varchar_36_ definitionId FK
-  varchar_36_ id
-  varchar_36_ optionId FK
-  varchar_36_ singleValueKey
-  uuid userId FK
 }
 "public.agent_publish_history" {
   varchar_36_ agentId FK
@@ -1367,6 +1367,23 @@ erDiagram
   varchar_128_ type
   timestamp_3__with_time_zone updatedAt
   varchar_16_ usageScope
+}
+"public.custom_field_definition" {
+  json appliesTo
+  timestamp_3__with_time_zone createdAt
+  varchar_36_ id
+  varchar_64_ key
+  varchar_128_ label
+  boolean required
+  varchar_32_ type
+  timestamp_3__with_time_zone updatedAt
+}
+"public.custom_field_option" {
+  varchar_36_ definitionId FK
+  varchar_36_ id
+  varchar_128_ label
+  varchar_128_ labelKey
+  integer position
 }
 "public.data_table" {
   timestamp_3__with_time_zone createdAt
@@ -2204,23 +2221,6 @@ erDiagram
   uuid reviewId FK
   varchar_16_ type
 }
-"public.property_definition" {
-  json appliesTo
-  timestamp_3__with_time_zone createdAt
-  varchar_36_ id
-  varchar_64_ key
-  varchar_128_ label
-  boolean required
-  varchar_32_ type
-  timestamp_3__with_time_zone updatedAt
-}
-"public.property_option" {
-  varchar_36_ definitionId FK
-  varchar_36_ id
-  varchar_128_ label
-  varchar_128_ labelKey
-  integer position
-}
 "public.role" {
   timestamp_3__with_time_zone createdAt
   text description
@@ -2649,6 +2649,14 @@ erDiagram
   uuid userId FK
   varchar_36_ workflowId FK
 }
+"public.workflow_custom_field_value" {
+  varchar_36_ definitionId FK
+  varchar_36_ id
+  varchar_36_ optionId FK
+  varchar_36_ singleValueKey
+  uuid userId FK
+  varchar_36_ workflowId FK
+}
 "public.workflow_dependency" {
   timestamp_3__with_time_zone createdAt
   json dependencyInfo
@@ -2694,14 +2702,6 @@ erDiagram
   json settings
   timestamp_3__with_time_zone updatedAt
   varchar_36_ versionId
-  varchar_36_ workflowId FK
-}
-"public.workflow_property_value" {
-  varchar_36_ definitionId FK
-  varchar_36_ id
-  varchar_36_ optionId FK
-  varchar_36_ singleValueKey
-  uuid userId FK
   varchar_36_ workflowId FK
 }
 "public.workflow_publication_outbox" {

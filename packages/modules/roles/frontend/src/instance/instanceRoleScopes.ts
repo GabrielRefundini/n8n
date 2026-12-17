@@ -27,7 +27,7 @@ export const INSTANCE_RESOURCE_ORDER: InstanceResource[] = [
 	'role',
 	'apiKey',
 	'tag',
-	'property',
+	'customField',
 	'variable',
 	'credential',
 	'project',
@@ -43,7 +43,7 @@ export const INSTANCE_RESOURCE_LABEL_KEYS: Record<InstanceResource, BaseTextKey>
 	role: 'instanceRoles.resource.role',
 	apiKey: 'instanceRoles.resource.apiKey',
 	tag: 'instanceRoles.resource.tag',
-	property: 'instanceRoles.resource.property',
+	customField: 'instanceRoles.resource.customField',
 	variable: 'instanceRoles.resource.variable',
 	credential: 'instanceRoles.resource.credential',
 	project: 'instanceRoles.resource.project',
@@ -115,9 +115,9 @@ export const INSTANCE_OPTION_DESCRIPTION_KEYS: Partial<
 		View: 'instanceRoles.description.tag.view',
 		Manage: 'instanceRoles.description.tag.manage',
 	},
-	property: {
-		View: 'instanceRoles.description.property.view',
-		Manage: 'instanceRoles.description.property.manage',
+	customField: {
+		View: 'instanceRoles.description.customField.view',
+		Manage: 'instanceRoles.description.customField.manage',
 	},
 	variable: {
 		View: 'instanceRoles.description.variable.view',

@@ -105,7 +105,7 @@ export class ModuleRegistry {
 		'type-availability-policies',
 		'execution-ledger',
 		'execution-limits',
-		'custom-properties',
+		'custom-fields',
 	];
 
 	private readonly activeModules: string[] = [];

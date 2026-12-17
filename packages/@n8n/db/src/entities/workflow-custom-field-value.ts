@@ -1,31 +1,31 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from '@n8n/typeorm';
 
 import { WithStringId } from './abstract-entity';
-import type { CustomPropertyDefinition } from './custom-property-definition';
-import type { CustomPropertyOption } from './custom-property-option';
+import type { CustomFieldDefinition } from './custom-field-definition';
+import type { CustomFieldOption } from './custom-field-option';
 import type { User } from './user';
 import type { WorkflowEntity } from './workflow-entity';
 
 /** Exactly one of `optionId` and `userId` is set. A check constraint enforces this. */
-@Entity({ name: 'workflow_property_value' })
-@Index('IDX_wf_prop_value_def_option_resource', ['definitionId', 'optionId', 'workflowId'], {
+@Entity({ name: 'workflow_custom_field_value' })
+@Index('IDX_wf_field_value_def_option_resource', ['definitionId', 'optionId', 'workflowId'], {
 	unique: true,
 })
-@Index('IDX_wf_prop_value_def_user_resource', ['definitionId', 'userId', 'workflowId'], {
+@Index('IDX_wf_field_value_def_user_resource', ['definitionId', 'userId', 'workflowId'], {
 	unique: true,
 })
-@Index('IDX_wf_prop_value_single_value_resource', ['singleValueKey', 'workflowId'], {
+@Index('IDX_wf_field_value_single_value_resource', ['singleValueKey', 'workflowId'], {
 	unique: true,
 })
-@Index('IDX_wf_prop_value_optionId', ['optionId'])
-@Index('IDX_wf_prop_value_workflowId', ['workflowId'])
-export class WorkflowCustomPropertyValue extends WithStringId {
+@Index('IDX_wf_field_value_optionId', ['optionId'])
+@Index('IDX_wf_field_value_workflowId', ['workflowId'])
+export class WorkflowCustomFieldValue extends WithStringId {
 	@Column({ type: 'varchar', length: 36 })
 	definitionId: string;
 
-	@ManyToOne('CustomPropertyDefinition', { onDelete: 'CASCADE' })
+	@ManyToOne('CustomFieldDefinition', { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'definitionId' })
-	definition: CustomPropertyDefinition;
+	definition: CustomFieldDefinition;
 
 	@Column({ type: 'varchar', length: 36 })
 	workflowId: string;
@@ -37,9 +37,9 @@ export class WorkflowCustomPropertyValue extends WithStringId {
 	@Column({ type: 'varchar', length: 36, nullable: true })
 	optionId: string | null;
 
-	@ManyToOne('CustomPropertyOption', { onDelete: 'CASCADE', nullable: true })
+	@ManyToOne('CustomFieldOption', { onDelete: 'CASCADE', nullable: true })
 	@JoinColumn({ name: 'optionId' })
-	option: CustomPropertyOption | null;
+	option: CustomFieldOption | null;
 
 	@Column({ type: 'uuid', nullable: true })
 	userId: string | null;
@@ -51,7 +51,7 @@ export class WorkflowCustomPropertyValue extends WithStringId {
 	/**
 	 * The definition id for a `single-select` or `user` value, NULL for a `multi-select` value.
 	 * The unique index on `(singleValueKey, workflowId)` then permits only one value for each
-	 * single-value property of a workflow. NULLs do not collide. The services set this column.
+	 * single-value custom field of a workflow. NULLs do not collide. The services set this column.
 	 */
 	@Column({ type: 'varchar', length: 36, nullable: true })
 	singleValueKey: string | null;

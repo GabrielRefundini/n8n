@@ -10,15 +10,15 @@ import { Container } from '@n8n/di';
 import { DataSource } from '@n8n/typeorm';
 import { randomUUID } from 'node:crypto';
 
-const MIGRATION_NAME = 'CreateCustomPropertyTables1797422738673';
+const MIGRATION_NAME = 'CreateCustomFieldTables1797422738673';
 const TABLES = [
-	'property_definition',
-	'property_option',
-	'workflow_property_value',
-	'agent_property_value',
+	'custom_field_definition',
+	'custom_field_option',
+	'workflow_custom_field_value',
+	'agent_custom_field_value',
 ];
 
-type ValueTable = 'workflow_property_value' | 'agent_property_value';
+type ValueTable = 'workflow_custom_field_value' | 'agent_custom_field_value';
 
 type Value = {
 	optionId?: string | null;
@@ -26,7 +26,7 @@ type Value = {
 	singleValueKey?: string | null;
 };
 
-describe('CreateCustomPropertyTables migration', () => {
+describe('CreateCustomFieldTables migration', () => {
 	let dataSource: DataSource;
 
 	beforeAll(async () => {
@@ -87,7 +87,7 @@ describe('CreateCustomPropertyTables migration', () => {
 	}
 
 	async function insertResource(context: TestMigrationContext, table: ValueTable) {
-		return table === 'workflow_property_value'
+		return table === 'workflow_custom_field_value'
 			? await insertWorkflow(context)
 			: await insertAgent(context);
 	}
@@ -108,7 +108,7 @@ describe('CreateCustomPropertyTables migration', () => {
 	) {
 		const id = newId();
 		await context.runQuery(
-			`INSERT INTO ${context.escape.tableName('property_definition')} ("id", "key", "label", "type", "appliesTo") VALUES (:id, :key, 'Label', :type, '["workflow","agent"]')`,
+			`INSERT INTO ${context.escape.tableName('custom_field_definition')} ("id", "key", "label", "type", "appliesTo") VALUES (:id, :key, 'Label', :type, '["workflow","agent"]')`,
 			{ id, key, type },
 		);
 		return id;
@@ -117,7 +117,7 @@ describe('CreateCustomPropertyTables migration', () => {
 	async function insertOption(context: TestMigrationContext, definitionId: string, label: string) {
 		const id = newId();
 		await context.runQuery(
-			`INSERT INTO ${context.escape.tableName('property_option')} ("id", "definitionId", "label", "labelKey", "position") VALUES (:id, :definitionId, :label, :labelKey, 0)`,
+			`INSERT INTO ${context.escape.tableName('custom_field_option')} ("id", "definitionId", "label", "labelKey", "position") VALUES (:id, :definitionId, :label, :labelKey, 0)`,
 			{ id, definitionId, label, labelKey: label.toLowerCase() },
 		);
 		return id;
@@ -130,7 +130,7 @@ describe('CreateCustomPropertyTables migration', () => {
 		definitionId: string,
 		{ optionId = null, userId = null, singleValueKey = null }: Value,
 	) {
-		const resourceColumn = table === 'workflow_property_value' ? 'workflowId' : 'agentId';
+		const resourceColumn = table === 'workflow_custom_field_value' ? 'workflowId' : 'agentId';
 		await context.runQuery(
 			`INSERT INTO ${context.escape.tableName(table)} ("id", "definitionId", "${resourceColumn}", "optionId", "userId", "singleValueKey") VALUES (:id, :definitionId, :resourceId, :optionId, :userId, :singleValueKey)`,
 			{ id: newId(), definitionId, resourceId, optionId, userId, singleValueKey },
@@ -164,7 +164,7 @@ describe('CreateCustomPropertyTables migration', () => {
 		});
 	});
 
-	it.each<ValueTable>(['workflow_property_value', 'agent_property_value'])(
+	it.each<ValueTable>(['workflow_custom_field_value', 'agent_custom_field_value'])(
 		'%s: holds exactly one of option and user',
 		async (table) => {
 			await withContext(async (context) => {
@@ -185,7 +185,7 @@ describe('CreateCustomPropertyTables migration', () => {
 		},
 	);
 
-	it.each<ValueTable>(['workflow_property_value', 'agent_property_value'])(
+	it.each<ValueTable>(['workflow_custom_field_value', 'agent_custom_field_value'])(
 		'%s: permits one value for each single-value definition and resource, and many with a NULL singleValueKey',
 		async (table) => {
 			await withContext(async (context) => {
@@ -233,43 +233,43 @@ describe('CreateCustomPropertyTables migration', () => {
 			const userDefinitionId = await insertDefinition(context, { type: 'user' });
 			const userId = await insertUser(context);
 
-			await insertValue(context, 'workflow_property_value', workflowId, definitionId, {
+			await insertValue(context, 'workflow_custom_field_value', workflowId, definitionId, {
 				optionId: kept,
 			});
-			await insertValue(context, 'workflow_property_value', workflowId, definitionId, {
+			await insertValue(context, 'workflow_custom_field_value', workflowId, definitionId, {
 				optionId: removed,
 			});
-			await insertValue(context, 'agent_property_value', agentId, definitionId, {
+			await insertValue(context, 'agent_custom_field_value', agentId, definitionId, {
 				optionId: kept,
 			});
-			await insertValue(context, 'agent_property_value', agentId, userDefinitionId, {
+			await insertValue(context, 'agent_custom_field_value', agentId, userDefinitionId, {
 				userId,
 				singleValueKey: userDefinitionId,
 			});
 
 			await context.runQuery(
-				`DELETE FROM ${context.escape.tableName('property_option')} WHERE "id" = :id`,
+				`DELETE FROM ${context.escape.tableName('custom_field_option')} WHERE "id" = :id`,
 				{ id: removed },
 			);
-			expect(await countRows(context, 'workflow_property_value')).toBe(1);
+			expect(await countRows(context, 'workflow_custom_field_value')).toBe(1);
 
 			await context.runQuery(`DELETE FROM ${context.escape.tableName('user')} WHERE "id" = :id`, {
 				id: userId,
 			});
-			expect(await countRows(context, 'agent_property_value')).toBe(1);
+			expect(await countRows(context, 'agent_custom_field_value')).toBe(1);
 
 			await context.runQuery(
 				`DELETE FROM ${context.escape.tableName('workflow_entity')} WHERE "id" = :id`,
 				{ id: workflowId },
 			);
-			expect(await countRows(context, 'workflow_property_value')).toBe(0);
+			expect(await countRows(context, 'workflow_custom_field_value')).toBe(0);
 
 			await context.runQuery(
-				`DELETE FROM ${context.escape.tableName('property_definition')} WHERE "id" = :id`,
+				`DELETE FROM ${context.escape.tableName('custom_field_definition')} WHERE "id" = :id`,
 				{ id: definitionId },
 			);
-			expect(await countRows(context, 'property_option')).toBe(0);
-			expect(await countRows(context, 'agent_property_value')).toBe(0);
+			expect(await countRows(context, 'custom_field_option')).toBe(0);
+			expect(await countRows(context, 'agent_custom_field_value')).toBe(0);
 		});
 	});
 

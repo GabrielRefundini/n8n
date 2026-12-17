@@ -390,10 +390,10 @@ export type FrontendModuleSettings = {
 	};
 
 	/**
-	 * Client settings for the custom properties module.
+	 * Client settings for the custom fields module.
 	 */
-	'custom-properties'?: {
-		/** Whether `N8N_ENV_FEAT_CUSTOM_PROPERTIES` turns on custom properties on this instance. */
+	'custom-fields'?: {
+		/** Whether `N8N_ENV_FEAT_CUSTOM_FIELDS` turns on custom fields on this instance. */
 		enabled: boolean;
 	};
 

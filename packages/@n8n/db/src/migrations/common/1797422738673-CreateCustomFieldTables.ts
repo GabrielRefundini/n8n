@@ -1,24 +1,24 @@
 import type { MigrationContext, ReversibleMigration } from '../migration-types';
 
-const definitionTable = 'property_definition';
-const optionTable = 'property_option';
+const definitionTable = 'custom_field_definition';
+const optionTable = 'custom_field_option';
 
 const valueTables = [
 	{
-		tableName: 'workflow_property_value',
-		shortName: 'wf_prop_value',
+		tableName: 'workflow_custom_field_value',
+		shortName: 'wf_field_value',
 		resourceColumn: 'workflowId',
 		resourceTable: 'workflow_entity',
 	},
 	{
-		tableName: 'agent_property_value',
-		shortName: 'agent_prop_value',
+		tableName: 'agent_custom_field_value',
+		shortName: 'agent_field_value',
 		resourceColumn: 'agentId',
 		resourceTable: 'agents',
 	},
 ] as const;
 
-export class CreateCustomPropertyTables1797422738673 implements ReversibleMigration {
+export class CreateCustomFieldTables1797422738673 implements ReversibleMigration {
 	async up({
 		schemaBuilder: { createTable, createIndex, column },
 		escape,
@@ -31,17 +31,19 @@ export class CreateCustomPropertyTables1797422738673 implements ReversibleMigrat
 				column('id').varchar(36).primary,
 				column('key')
 					.varchar(64)
-					.notNull.comment('Stable key of the property: lowercase, unique and immutable'),
-				column('label').varchar(128).notNull.comment('Display name of the property'),
+					.notNull.comment('Stable key of the custom field: lowercase, unique and immutable'),
+				column('label').varchar(128).notNull.comment('Display name of the custom field'),
 				column('type')
 					.varchar(32)
 					.notNull.withEnumCheck(['single-select', 'multi-select', 'user'])
-					.comment('Value type of the property. Immutable, because the value rules depend on it'),
+					.comment(
+						'Value type of the custom field. Immutable, because the value rules depend on it',
+					),
 				column('required')
 					.bool.notNull.default(false)
-					.comment('Whether each resource that the property applies to must have a value'),
+					.comment('Whether each resource that the custom field applies to must have a value'),
 				column('appliesTo').json.notNull.comment(
-					'Resource types that the property applies to, as a JSON array of "workflow" and "agent"',
+					'Resource types that the custom field applies to, as a JSON array of "workflow" and "agent"',
 				),
 			)
 			.withTimestamps.withCheck(

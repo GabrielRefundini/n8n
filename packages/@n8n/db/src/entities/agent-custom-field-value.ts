@@ -1,30 +1,30 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from '@n8n/typeorm';
 
 import { WithStringId } from './abstract-entity';
-import type { CustomPropertyDefinition } from './custom-property-definition';
-import type { CustomPropertyOption } from './custom-property-option';
+import type { CustomFieldDefinition } from './custom-field-definition';
+import type { CustomFieldOption } from './custom-field-option';
 import type { User } from './user';
 
 /** Exactly one of `optionId` and `userId` is set. A check constraint enforces this. */
-@Entity({ name: 'agent_property_value' })
-@Index('IDX_agent_prop_value_def_option_resource', ['definitionId', 'optionId', 'agentId'], {
+@Entity({ name: 'agent_custom_field_value' })
+@Index('IDX_agent_field_value_def_option_resource', ['definitionId', 'optionId', 'agentId'], {
 	unique: true,
 })
-@Index('IDX_agent_prop_value_def_user_resource', ['definitionId', 'userId', 'agentId'], {
+@Index('IDX_agent_field_value_def_user_resource', ['definitionId', 'userId', 'agentId'], {
 	unique: true,
 })
-@Index('IDX_agent_prop_value_single_value_resource', ['singleValueKey', 'agentId'], {
+@Index('IDX_agent_field_value_single_value_resource', ['singleValueKey', 'agentId'], {
 	unique: true,
 })
-@Index('IDX_agent_prop_value_optionId', ['optionId'])
-@Index('IDX_agent_prop_value_agentId', ['agentId'])
-export class AgentCustomPropertyValue extends WithStringId {
+@Index('IDX_agent_field_value_optionId', ['optionId'])
+@Index('IDX_agent_field_value_agentId', ['agentId'])
+export class AgentCustomFieldValue extends WithStringId {
 	@Column({ type: 'varchar', length: 36 })
 	definitionId: string;
 
-	@ManyToOne('CustomPropertyDefinition', { onDelete: 'CASCADE' })
+	@ManyToOne('CustomFieldDefinition', { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'definitionId' })
-	definition: CustomPropertyDefinition;
+	definition: CustomFieldDefinition;
 
 	/**
 	 * Plain column, no relation to the `Agent` entity: `Agent` lives in
@@ -37,9 +37,9 @@ export class AgentCustomPropertyValue extends WithStringId {
 	@Column({ type: 'varchar', length: 36, nullable: true })
 	optionId: string | null;
 
-	@ManyToOne('CustomPropertyOption', { onDelete: 'CASCADE', nullable: true })
+	@ManyToOne('CustomFieldOption', { onDelete: 'CASCADE', nullable: true })
 	@JoinColumn({ name: 'optionId' })
-	option: CustomPropertyOption | null;
+	option: CustomFieldOption | null;
 
 	@Column({ type: 'uuid', nullable: true })
 	userId: string | null;
@@ -51,7 +51,7 @@ export class AgentCustomPropertyValue extends WithStringId {
 	/**
 	 * The definition id for a `single-select` or `user` value, NULL for a `multi-select` value.
 	 * The unique index on `(singleValueKey, agentId)` then permits only one value for each
-	 * single-value property of an agent. NULLs do not collide. The services set this column.
+	 * single-value custom field of an agent. NULLs do not collide. The services set this column.
 	 */
 	@Column({ type: 'varchar', length: 36, nullable: true })
 	singleValueKey: string | null;
