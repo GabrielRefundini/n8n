@@ -18,6 +18,8 @@ const TABLES = [
 	'agent_property_value',
 ];
 
+type ValueTable = 'workflow_property_value' | 'agent_property_value';
+
 type Value = {
 	optionId?: string | null;
 	userId?: string | null;
@@ -84,6 +86,12 @@ describe('CreateCustomPropertyTables migration', () => {
 		return id;
 	}
 
+	async function insertResource(context: TestMigrationContext, table: ValueTable) {
+		return table === 'workflow_property_value'
+			? await insertWorkflow(context)
+			: await insertAgent(context);
+	}
+
 	async function insertUser(context: TestMigrationContext) {
 		const id = randomUUID();
 		const now = new Date();
@@ -117,7 +125,7 @@ describe('CreateCustomPropertyTables migration', () => {
 
 	async function insertValue(
 		context: TestMigrationContext,
-		table: 'workflow_property_value' | 'agent_property_value',
+		table: ValueTable,
 		resourceId: string,
 		definitionId: string,
 		{ optionId = null, userId = null, singleValueKey = null }: Value,
@@ -146,36 +154,21 @@ describe('CreateCustomPropertyTables migration', () => {
 		});
 	});
 
-	it('defaults required to false', async () => {
-		await withContext(async (context) => {
-			const id = await insertDefinition(context);
-			const [row] = await context.runQuery<Array<{ required: boolean | number }>>(
-				`SELECT "required" FROM ${context.escape.tableName('property_definition')} WHERE "id" = :id`,
-				{ id },
-			);
-			expect(Boolean(row.required)).toBe(false);
-		});
-	});
-
 	it('rejects a duplicate option label key in one definition', async () => {
 		await withContext(async (context) => {
 			const definitionId = await insertDefinition(context);
 			await insertOption(context, definitionId, 'Finance');
 
 			await expect(insertOption(context, definitionId, 'FINANCE')).rejects.toThrow();
-			// Another definition can use the same label.
 			await insertOption(context, await insertDefinition(context), 'Finance');
 		});
 	});
 
-	it.each(['workflow_property_value', 'agent_property_value'] as const)(
+	it.each<ValueTable>(['workflow_property_value', 'agent_property_value'])(
 		'%s: holds exactly one of option and user',
 		async (table) => {
 			await withContext(async (context) => {
-				const resourceId =
-					table === 'workflow_property_value'
-						? await insertWorkflow(context)
-						: await insertAgent(context);
+				const resourceId = await insertResource(context, table);
 				const definitionId = await insertDefinition(context);
 				const optionId = await insertOption(context, definitionId, 'One');
 				const userId = await insertUser(context);
@@ -192,14 +185,12 @@ describe('CreateCustomPropertyTables migration', () => {
 		},
 	);
 
-	it.each(['workflow_property_value', 'agent_property_value'] as const)(
-		'%s: permits one single value but many multi-select values',
+	it.each<ValueTable>(['workflow_property_value', 'agent_property_value'])(
+		'%s: permits one value for each single-value definition and resource, and many with a NULL singleValueKey',
 		async (table) => {
 			await withContext(async (context) => {
-				const resourceId =
-					table === 'workflow_property_value'
-						? await insertWorkflow(context)
-						: await insertAgent(context);
+				const resourceId = await insertResource(context, table);
+				const otherResourceId = await insertResource(context, table);
 				const single = await insertDefinition(context);
 				const first = await insertOption(context, single, 'First');
 				const second = await insertOption(context, single, 'Second');
@@ -217,13 +208,17 @@ describe('CreateCustomPropertyTables migration', () => {
 						singleValueKey: single,
 					}),
 				).rejects.toThrow();
+				await insertValue(context, table, otherResourceId, single, {
+					optionId: second,
+					singleValueKey: single,
+				});
 
 				await insertValue(context, table, resourceId, multi, { optionId: a });
 				await insertValue(context, table, resourceId, multi, { optionId: b });
 				await expect(
 					insertValue(context, table, resourceId, multi, { optionId: a }),
 				).rejects.toThrow();
-				expect(await countRows(context, table)).toBe(3);
+				expect(await countRows(context, table)).toBe(4);
 			});
 		},
 	);

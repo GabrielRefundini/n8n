@@ -3,7 +3,6 @@ import type { MigrationContext, ReversibleMigration } from '../migration-types';
 const definitionTable = 'property_definition';
 const optionTable = 'property_option';
 
-/** The value tables, with the resource that each one references and a short name for constraint names. */
 const valueTables = [
 	{
 		tableName: 'workflow_property_value',
@@ -19,21 +18,6 @@ const valueTables = [
 	},
 ] as const;
 
-/**
- * Custom properties of workflows and agents.
- *
- * A definition (`property_definition`) has options (`property_option`). Each
- * value table holds one value in each row: an option (`optionId`) or a user
- * (`userId`). A check constraint permits exactly one of the two columns.
- *
- * `singleValueKey` is the definition id for `single-select` and `user` values,
- * and NULL for `multi-select` values. With the unique index on
- * `(singleValueKey, <resource id>)`, the database permits only one value for
- * each single-value definition and resource. NULL values do not collide.
- *
- * All foreign keys cascade: a delete of a definition, an option, a user or a
- * resource removes the values that reference it.
- */
 export class CreateCustomPropertyTables1797422738673 implements ReversibleMigration {
 	async up({
 		schemaBuilder: { createTable, createIndex, column },
@@ -140,7 +124,6 @@ export class CreateCustomPropertyTables1797422738673 implements ReversibleMigrat
 					name: `FK_${tablePrefix}${shortName}_userId`,
 				});
 
-			// Option values: no duplicate option for a resource, and the filter by option.
 			// Also serves the definition delete cascade, because `definitionId` leads.
 			await createIndex(
 				tableName,
@@ -148,23 +131,20 @@ export class CreateCustomPropertyTables1797422738673 implements ReversibleMigrat
 				true,
 				`IDX_${tablePrefix}${shortName}_def_option_resource`,
 			);
-			// User values: no duplicate user for a resource, and the filter by user.
 			await createIndex(
 				tableName,
 				['definitionId', 'userId', resourceColumn],
 				true,
 				`IDX_${tablePrefix}${shortName}_def_user_resource`,
 			);
-			// One value for each single-value definition and resource.
+			// Multi-select values have a NULL `singleValueKey`, and NULLs do not collide.
 			await createIndex(
 				tableName,
 				['singleValueKey', resourceColumn],
 				true,
 				`IDX_${tablePrefix}${shortName}_single_value_resource`,
 			);
-			// The option delete cascade.
 			await createIndex(tableName, ['optionId'], false, `IDX_${tablePrefix}${shortName}_optionId`);
-			// The load of the values of a resource, and the resource delete cascade.
 			await createIndex(
 				tableName,
 				[resourceColumn],

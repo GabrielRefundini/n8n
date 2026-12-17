@@ -5,16 +5,7 @@ import type { CustomPropertyDefinition } from './custom-property-definition';
 import type { CustomPropertyOption } from './custom-property-option';
 import type { User } from './user';
 
-/**
- * One custom property value of an agent.
- *
- * Exactly one of `optionId` and `userId` is set. A check constraint enforces this.
- *
- * `singleValueKey` is the definition id for `single-select` and `user` values, and
- * NULL for `multi-select` values. The unique index on `(singleValueKey, agentId)`
- * then permits only one value for each single-value property of an agent. The
- * services set this column; the database does not compute it.
- */
+/** Exactly one of `optionId` and `userId` is set. A check constraint enforces this. */
 @Entity({ name: 'agent_property_value' })
 @Index('IDX_agent_prop_value_def_option_resource', ['definitionId', 'optionId', 'agentId'], {
 	unique: true,
@@ -57,6 +48,11 @@ export class AgentCustomPropertyValue extends WithStringId {
 	@JoinColumn({ name: 'userId' })
 	user: User | null;
 
+	/**
+	 * The definition id for a `single-select` or `user` value, NULL for a `multi-select` value.
+	 * The unique index on `(singleValueKey, agentId)` then permits only one value for each
+	 * single-value property of an agent. NULLs do not collide. The services set this column.
+	 */
 	@Column({ type: 'varchar', length: 36, nullable: true })
 	singleValueKey: string | null;
 }
