@@ -31,6 +31,7 @@ import type { NodeCreatorOpenSource } from '@/Interface';
 import type {
 	CanvasConnection,
 	CanvasEventBusEvents,
+	CanvasFitViewOptions,
 	CanvasGroupNodeData,
 	CanvasNode,
 	CanvasNodeData,
@@ -1637,12 +1638,14 @@ async function onFitBounds(nodes: GraphNode[]) {
 	await fitBounds(getRectOfNodes(nodes), { padding: 2 });
 }
 
-async function onFitView() {
+async function onFitView(options?: CanvasFitViewOptions) {
 	if (document.hidden) {
 		fitViewWhileHidden = true;
 		return;
 	}
-	await fitView({ maxZoom: defaultZoom, padding: 0.2 });
+	// E2E tests click nodes right after the fit, so the view must not animate there
+	const duration = settingsStore.isE2ETestMode ? 0 : options?.duration;
+	await fitView({ maxZoom: defaultZoom, padding: 0.2, duration });
 }
 
 async function onZoomTo(zoomLevel: number) {
@@ -1992,6 +1995,7 @@ function onWindowBlur() {
 const initialized = ref(false);
 
 let pendingFitViewOnInit = false;
+let pendingFitViewOptions: CanvasFitViewOptions;
 let pendingConnections: IConnections | null = null;
 
 // When fitView runs while the browser tab is in the background, VueFlow's
@@ -2007,12 +2011,13 @@ function onVisibilityChange() {
 	}
 }
 
-function onRequestFitViewOnInit() {
+function onRequestFitViewOnInit(options?: CanvasFitViewOptions) {
 	if (initialized.value) {
-		void onFitView();
+		void onFitView(options);
 		return;
 	}
 	pendingFitViewOnInit = true;
+	pendingFitViewOptions = options;
 }
 
 function onRequestSetConnectionsOnInit(connections: IConnections) {
@@ -2065,7 +2070,8 @@ onNodesInitialized(() => {
 
 	if (pendingFitViewOnInit) {
 		pendingFitViewOnInit = false;
-		void onFitView();
+		void onFitView(pendingFitViewOptions);
+		pendingFitViewOptions = undefined;
 	}
 });
 
